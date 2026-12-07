@@ -1,0 +1,419 @@
+@import "tailwindcss";
+
+/* Elvara brand tokens. Source of truth: brand/Elvara-Brand-Palette.pdf */
+@theme inline {
+  --color-ink: #1e2925;
+  --color-jade: #3d8f7a;
+  --color-sage: #8fae9f;
+  --color-ivory: #f7f4ee;
+  --color-mist: #e9efec;
+
+  --color-forest: #0a2019;
+  --color-pine: #1a4338;
+  --color-deep-jade: #2a6152;
+  --color-light-sage: #a9cdbd;
+  --color-champagne: #cdb585;
+
+  --color-stone: #5b665f;
+  --color-pebble: #7c8680;
+
+  --color-background: var(--color-ivory);
+  --color-foreground: var(--color-ink);
+
+  --font-sans: var(--font-tenor), serif;
+  --font-mono: var(--font-geist-mono), monospace;
+
+  --text-display: 72px;
+  --text-display--line-height: 1.05;
+  --text-h1: 48px;
+  --text-h1--line-height: 1.1;
+  --text-h2: 32px;
+  --text-h2--line-height: 1.2;
+  --text-body: 18px;
+  --text-body--line-height: 1.6;
+  --text-label: 12px;
+  --text-label--letter-spacing: 0.32em;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+}
+
+/*
+ * Coming-soon entrance (src/app/_components/door-intro.tsx + coming-soon.tsx).
+ * A full-screen doorway: the doors swing open, the view walks through the
+ * arch, and the intro layer fades away onto the real page underneath.
+ *
+ * Resting styles are the END state (intro gone, content shown). The whole
+ * sequence is layered on only under prefers-reduced-motion: no-preference,
+ * so reduced-motion visitors land straight on the page.
+ */
+:root {
+  --t0: 0.8s;
+  --door-time: 2.2s;
+  --walk-start: 2.4s;
+  --walk-time: 2.2s;
+  --ease-door: cubic-bezier(0.3, 0.55, 0.2, 1);
+  --ease-soft: cubic-bezier(0.25, 0.6, 0.3, 1);
+  --ease-walk: cubic-bezier(0.5, 0, 0.25, 1);
+  --warm: var(--color-champagne);
+}
+
+body:has(.entrance-page) {
+  background: var(--color-forest);
+}
+
+.forest-glow {
+  background:
+    radial-gradient(ellipse 60% 26% at 50% 100%, color-mix(in oklab, var(--color-ivory) 22%, transparent), transparent 75%),
+    radial-gradient(ellipse 70% 40% at 50% 100%, color-mix(in oklab, var(--warm) 16%, transparent), transparent 70%),
+    radial-gradient(ellipse 130% 85% at 50% 100%, var(--color-deep-jade) 0%, var(--color-pine) 45%, var(--color-forest) 88%);
+}
+
+/* ---------- intro layer ---------- */
+
+.intro {
+  --floor: 9svh;
+  --w: min(86vw, 52svh, 560px);
+  --h: min(calc(var(--w) * 1.9), calc(100svh - var(--floor) - 11svh));
+  --frame: max(10px, calc(var(--w) * 0.03));
+  --r: calc(var(--w) / 2);
+  --r-in: calc(var(--r) - var(--frame));
+  --walk-scale: 3.4;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--color-ivory);
+  opacity: 0;
+  visibility: hidden;
+}
+.intro-world {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% calc(100% - var(--floor) - var(--h) * 0.42);
+  transform: scale(var(--walk-scale));
+}
+@media (min-width: 768px) {
+  .intro {
+    --walk-scale: 4.6;
+  }
+}
+.intro-floor {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--floor);
+  background: linear-gradient(var(--color-mist), var(--color-ivory));
+  box-shadow: 0 -1px 0 color-mix(in oklab, var(--color-stone) 10%, transparent);
+}
+
+.door-stage {
+  position: absolute;
+  bottom: var(--floor);
+  left: 50%;
+  width: var(--w);
+  height: var(--h);
+  translate: -50% 0;
+}
+.door-arch {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--r) var(--r) 0 0;
+  background: var(--color-forest);
+  box-shadow:
+    0 40px 80px -40px color-mix(in oklab, var(--color-forest) 55%, transparent),
+    0 16px 60px color-mix(in oklab, var(--color-forest) 14%, transparent);
+}
+.door-opening {
+  position: absolute;
+  inset: var(--frame) var(--frame) 0;
+  overflow: hidden;
+  border-radius: var(--r-in) var(--r-in) 0 0;
+  perspective: calc(var(--w) * 2.8);
+  perspective-origin: 50% 62%;
+}
+.door-interior {
+  position: absolute;
+  inset: 0;
+}
+.door-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 75% 45% at 50% 100%, color-mix(in oklab, var(--warm) 34%, transparent), transparent 70%);
+}
+.door-seam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  translate: -50% 0;
+  opacity: 0;
+  background: linear-gradient(to top, var(--color-ivory), var(--warm) 40%, color-mix(in oklab, var(--warm) 50%, transparent));
+  box-shadow:
+    0 0 12px 2px color-mix(in oklab, var(--warm) 55%, transparent),
+    0 0 34px 8px color-mix(in oklab, var(--warm) 22%, transparent);
+}
+
+.door-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(50% - 1px);
+  backface-visibility: hidden;
+  background:
+    linear-gradient(to top, color-mix(in oklab, var(--color-deep-jade) 55%, transparent), transparent 60%),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 8px,
+      color-mix(in oklab, var(--color-forest) 36%, transparent) 10px,
+      color-mix(in oklab, var(--color-light-sage) 8%, transparent) 11px,
+      transparent 13px
+    ),
+    linear-gradient(180deg, var(--color-forest), var(--color-pine) 70%, var(--color-deep-jade));
+}
+.door-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-forest);
+  opacity: 0.55;
+}
+.door-panel[data-side="left"] {
+  left: 0;
+  border-top-left-radius: var(--r-in);
+  transform-origin: 0 50%;
+  transform: rotateY(84deg);
+  box-shadow: inset -1px 0 0 color-mix(in oklab, var(--warm) 25%, transparent);
+}
+.door-panel[data-side="right"] {
+  right: 0;
+  border-top-right-radius: var(--r-in);
+  transform-origin: 100% 50%;
+  transform: rotateY(-84deg);
+  box-shadow: inset 1px 0 0 color-mix(in oklab, var(--warm) 25%, transparent);
+}
+.door-pull {
+  position: absolute;
+  top: 48%;
+  width: 3px;
+  height: 16%;
+  border-radius: 3px;
+  background: linear-gradient(var(--warm), color-mix(in oklab, var(--warm) 60%, transparent));
+}
+.door-panel[data-side="left"] .door-pull {
+  right: 8%;
+}
+.door-panel[data-side="right"] .door-pull {
+  left: 8%;
+}
+
+.door-light {
+  position: absolute;
+  inset: 0;
+  filter: blur(16px);
+}
+.door-spill {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 170%;
+  height: var(--floor);
+  translate: -50% 0;
+  transform-origin: 50% 0;
+  clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%);
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--warm) 62%, transparent), transparent 95%);
+}
+.door-sliver {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 34px;
+  height: var(--floor);
+  translate: -50% 0;
+  opacity: 0;
+  background: radial-gradient(ellipse 50% 100% at 50% 0, color-mix(in oklab, var(--warm) 65%, transparent), transparent);
+}
+
+/* ---------- the page behind the door ---------- */
+
+.entrance-arch {
+  /* Hangs from the top of the logo block, so the curve always clears the logo whatever the screen height. */
+  --aw: min(88vw, 640px);
+  position: absolute;
+  top: calc(-1 * clamp(88px, 14svh, 124px));
+  bottom: -100vh;
+  left: 50%;
+  width: var(--aw);
+  translate: -50% 0;
+  border: 1px solid color-mix(in oklab, var(--warm) 16%, transparent);
+  border-bottom: 0;
+  border-radius: calc(var(--aw) / 2) calc(var(--aw) / 2) 0 0;
+  pointer-events: none;
+}
+@media (max-width: 359px) {
+  .entrance-arch {
+    display: none;
+  }
+}
+
+/* ---------- snow ---------- */
+
+.snow {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  display: none;
+}
+.flake {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  will-change: transform;
+}
+.flake-dot {
+  display: block;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: var(--color-ivory);
+  opacity: var(--o);
+  filter: blur(var(--blur));
+}
+.flake-warm {
+  background: var(--color-champagne);
+}
+@media (max-width: 767px) {
+  .flake:nth-child(n + 27) {
+    display: none;
+  }
+}
+
+/* ---------- motion ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .intro {
+    animation: intro-leave 0.8s var(--ease-soft) calc(var(--walk-start) + var(--walk-time) - 0.8s) both;
+  }
+  .intro-world {
+    animation: intro-walk var(--walk-time) var(--ease-walk) var(--walk-start) both;
+  }
+  .door-panel {
+    animation: var(--door-time) var(--ease-door) var(--t0) both;
+  }
+  .door-panel[data-side="left"] {
+    animation-name: door-open-left;
+  }
+  .door-panel[data-side="right"] {
+    animation-name: door-open-right;
+  }
+  .door-panel::after {
+    animation: door-shade var(--door-time) var(--ease-door) var(--t0) both;
+  }
+  .door-seam {
+    animation: door-seam calc(var(--t0) + 2s) var(--ease-soft) both;
+  }
+  .door-sliver {
+    animation: door-sliver calc(var(--t0) + 0.9s) var(--ease-soft) both;
+  }
+  .door-spill {
+    animation: door-spill 2.6s var(--ease-door) var(--t0) both;
+  }
+  .door-glow {
+    animation: door-fade-in 2.4s var(--ease-soft) calc(var(--t0) + 0.4s) both;
+  }
+  .reveal {
+    animation: door-rise 1.3s var(--ease-soft) var(--delay, 0s) both;
+  }
+  .snow {
+    display: block;
+    animation: door-fade-in 2.4s var(--ease-soft) var(--delay, 0s) both;
+  }
+  .flake {
+    animation: snow-fall var(--fall) linear var(--fall-delay) infinite;
+  }
+  .flake-dot {
+    animation: snow-sway var(--sway-time) ease-in-out infinite alternate;
+  }
+}
+
+/* Tapped during the entrance (set by the script in coming-soon.tsx): fast-forward to the page.
+   New keyframe names so the animations restart from the moment of the tap. */
+html[data-skip]:not([data-entered]) .intro {
+  animation: intro-skip 0.5s var(--ease-soft) both;
+}
+html[data-skip]:not([data-entered]) .reveal {
+  animation: door-rise-skip 0.9s var(--ease-soft) calc(var(--delay, 3.9s) - 3.7s) both;
+}
+html[data-skip]:not([data-entered]) .snow {
+  animation: door-fade-in-skip 1.2s var(--ease-soft) both;
+}
+
+/* Already walked in this session (set by the script in coming-soon.tsx): skip the entrance. */
+html[data-entered] .intro {
+  display: none;
+}
+html[data-entered] .reveal,
+html[data-entered] .snow {
+  animation: none;
+}
+
+@keyframes intro-leave {
+  from { opacity: 1; visibility: visible; }
+}
+@keyframes intro-walk {
+  from { transform: none; }
+}
+@keyframes door-open-left {
+  from { transform: none; }
+}
+@keyframes door-open-right {
+  from { transform: none; }
+}
+@keyframes door-shade {
+  from { opacity: 0; }
+}
+@keyframes door-seam {
+  0% { opacity: 0.5; }
+  35% { opacity: 1; }
+  55% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes door-sliver {
+  0%, 70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes door-spill {
+  from { opacity: 0; transform: scaleX(0.1); }
+}
+@keyframes door-fade-in {
+  from { opacity: 0; }
+}
+@keyframes snow-fall {
+  from { transform: translate3d(0, -4vh, 0); }
+  to { transform: translate3d(0, 104vh, 0); }
+}
+@keyframes snow-sway {
+  from { transform: translateX(calc(var(--sway) * -1)); }
+  to { transform: translateX(var(--sway)); }
+}
+@keyframes intro-skip {
+  from { opacity: 1; visibility: visible; }
+  to { opacity: 0; visibility: hidden; }
+}
+@keyframes door-rise-skip {
+  from { opacity: 0; transform: translateY(10px); }
+}
+@keyframes door-fade-in-skip {
+  from { opacity: 0; }
+}
+@keyframes door-rise {
+  from { opacity: 0; transform: translateY(10px); }
+}
