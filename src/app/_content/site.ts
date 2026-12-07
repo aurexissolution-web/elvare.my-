@@ -1,5 +1,6 @@
 export const SITE_URL = "https://www.elvara.my";
 export const INSTAGRAM_URL = "https://www.instagram.com/elvara.my/";
+export const EMAIL = "info@elvara.my";
 
 // Aurexis Solution's WhatsApp (+60 16-407 1129). Digits only with country code; empty hides the button.
 export const WHATSAPP_NUMBER = "60164071129";

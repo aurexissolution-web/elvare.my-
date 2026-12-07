@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { INSTAGRAM_URL, type Copy, whatsappHref } from "../_content/site";
+import { EMAIL, INSTAGRAM_URL, type Copy, whatsappHref } from "../_content/site";
 import { DoorIntro } from "./door-intro";
 import { Snowfall } from "./snowfall";
 
@@ -134,9 +134,16 @@ export function ComingSoon({ copy }: Props) {
                 </span>
               ))}
             </p>
-            <p className={`${label} reveal mt-3 text-champagne`} style={at(5.2)}>
-              <span>www.elvara.my</span>
-              <Dot />
+            <p className={`${label} reveal mt-3 leading-[2] text-champagne`} style={at(5.2)}>
+              <span className="max-md:block">www.elvara.my</span>
+              <Dot className="max-md:hidden" />
+              <a
+                href={`mailto:${EMAIL}`}
+                className={`-my-3 inline-block py-3 underline-offset-[6px] transition-colors hover:text-ivory hover:underline max-[359px]:my-0 max-[359px]:block max-[359px]:py-0 ${focusRing}`}
+              >
+                {EMAIL}
+              </a>
+              <Dot className="max-[359px]:hidden" />
               <a
                 href={INSTAGRAM_URL}
                 target="_blank"

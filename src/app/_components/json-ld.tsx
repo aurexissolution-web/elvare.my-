@@ -1,4 +1,4 @@
-import { INSTAGRAM_URL, SITE_URL } from "../_content/site";
+import { EMAIL, INSTAGRAM_URL, SITE_URL } from "../_content/site";
 
 const data = {
   "@context": "https://schema.org",
@@ -10,6 +10,7 @@ const data = {
       alternateName: "Elvara by Aurexis Solution",
       url: SITE_URL,
       logo: `${SITE_URL}/apple-icon.png`,
+      email: EMAIL,
       sameAs: [INSTAGRAM_URL],
       parentOrganization: { "@type": "Organization", name: "Aurexis Solution" },
       areaServed: { "@type": "Country", name: "Malaysia" },
